@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}AI Study Weakness Analyser — Academic Performance Intelligence{% endblock %}
+
+{% block public_content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+            <i class="bi bi-cpu-fill text-info"></i> StudyAI Analytics
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-sm px-3">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm px-3">Get Started</a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero-gradient py-5">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="badge bg-info text-dark mb-3 px-3 py-2">AI-Powered Academic Analytics</span>
+                <h1 class="display-5 fw-bold mb-3">Detect Study Weaknesses Early &amp; Master Every Subject</h1>
+                <p class="lead text-light opacity-75 mb-4">
+                    Track assessment scores, automatically classify strong and weak topics, uncover declining trends,
+                    generate smart study plans, and export comprehensive PDF/CSV reports.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('register') }}" class="btn btn-light btn-lg fw-semibold text-primary px-4">
+                        <i class="bi bi-person-plus me-2"></i>Create Student Account
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-lg rounded-4 p-4 text-dark">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-primary me-2"></i>Demo Accounts Ready</h5>
+                    <div class="p-3 rounded-3 bg-light mb-2 small">
+                        <div class="fw-semibold">Student Demo</div>
+                        <div>Email: <code>aarav@student.local</code></div>
+                        <div>Password: <code>Student@123</code></div>
+                    </div>
+                    <div class="p-3 rounded-3 bg-light small">
+                        <div class="fw-semibold">Admin Demo</div>
+                        <div>Email: <code>admin@studyai.local</code></div>
+                        <div>Password: <code>Admin@123</code></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <i class="bi bi-exclamation-triangle-fill text-danger fs-3 mb-2 d-block"></i>
+                    <h5 class="fw-bold">Automated Weakness Detection</h5>
+                    <p class="text-muted mb-0">Categorizes topics into Strong (80%+), Average (60–79%), and Weak (&lt;60%) while detecting repeated low scores and declining trends.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <i class="bi bi-calendar2-check-fill text-primary fs-3 mb-2 d-block"></i>
+                    <h5 class="fw-bold">Smart Study Planner</h5>
+                    <p class="text-muted mb-0">Builds personalized revision schedules that automatically allocate more study hours to your weakest topics.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="saas-card p-4 h-100">
+                    <i class="bi bi-file-earmark-pdf-fill text-success fs-3 mb-2 d-block"></i>
+                    <h5 class="fw-bold">AI Assistant &amp; PDF Reports</h5>
+                    <p class="text-muted mb-0">Ask topic questions, generate practice prompts, and export polished ReportLab PDFs and CSV assessment logs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Register — AI Study Weakness Analyser{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+    <div class="card border-0 shadow-lg rounded-4" style="max-width: 560px; width: 100%;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold mb-1">Student Registration</h3>
+                <p class="text-muted small">Start analysing your performance and study smarter</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('register') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Full Name</label>
+                    <input type="text" name="name" class="form-control" value="{{ name or '' }}" required minlength="2">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ email or '' }}"
+                           placeholder="Enter your email address" required>
+                    <div class="form-text">Use an email address you can access. You will need to verify it before signing in.</div>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label class="form-label fw-semibold">Academic Program</label>
+                        <select name="academic_program" id="academicProgramSelect" class="form-select" required>
+                            <option value="">-- Select Academic Program --</option>
+                            {% for prog in academic_programs %}
+                                <option value="{{ prog }}" {% if academic_info == prog %}selected{% endif %}>{{ prog }}</option>
+                            {% endfor %}
+                        </select>
+                        <div id="customAcademicProgramWrap" class="mt-2 d-none">
+                            <input type="text" name="academic_info_custom" class="form-control form-control-sm"
+                                   value="{% if academic_info and academic_info not in academic_programs %}{{ academic_info }}{% endif %}"
+                                   placeholder="Enter your academic program">
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Contact Info</label>
+                        <input type="text" name="contact_info" class="form-control" value="{{ contact_info or '' }}" placeholder="Optional phone/handle">
+                    </div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Password</label>
+                        <div class="input-group">
+                            <input type="password" name="password" id="registerPassword" class="form-control" required minlength="6">
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="registerPassword" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Confirm Password</label>
+                        <div class="input-group">
+                            <input type="password" name="confirm_password" id="registerConfirmPassword" class="form-control" required minlength="6">
+                            <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="registerConfirmPassword" aria-label="Show password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-person-check me-1"></i> Register Account
+                </button>
+            </form>
+
+            <div class="text-center small mt-4">
+                Already have an account? <a href="{{ url_for('login') }}" class="fw-semibold text-decoration-none">Sign In</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

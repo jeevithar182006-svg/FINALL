@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Login — AI Study Weakness Analyser{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+    <div class="card border-0 shadow-lg rounded-4" style="max-width: 440px; width: 100%;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 56px; height: 56px;">
+                    <i class="bi bi-cpu-fill fs-3"></i>
+                </div>
+                <h3 class="fw-bold mb-1">Welcome Back</h3>
+                <p class="text-muted small">Sign in to your AI Study Weakness Analyser account</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Email Address</label>
+                    <input type="email" name="email" class="form-control" value="{{ email or '' }}" placeholder="Enter your email address" required>
+                </div>
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <label class="form-label fw-semibold mb-0">Password</label>
+                        <a href="{{ url_for('forgot_password', email=email or '') }}" class="small text-decoration-none">Forgot password?</a>
+                    </div>
+                    <div class="input-group">
+                        <input type="password" name="password" id="loginPassword" class="form-control" placeholder="Enter your password" required>
+                        <button class="btn btn-outline-secondary toggle-password-btn" type="button" data-target="loginPassword" aria-label="Show password">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                    <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </button>
+            </form>
+
+            {% if show_resend_verification %}
+            <div class="alert alert-warning small mt-3 mb-0">
+                Didn't receive your verification email?
+                <a href="{{ url_for('resend_verification', email=email or '') }}" class="fw-semibold alert-link">Resend verification code</a>.
+            </div>
+            {% endif %}
+
+            <hr class="my-4">
+            <div class="text-center small">
+                New student? <a href="{{ url_for('register') }}" class="fw-semibold text-decoration-none">Create an account</a>
+                <span class="mx-2 text-muted">|</span>
+                <a href="{{ url_for('resend_verification', email=email or '') }}" class="text-decoration-none">Get verification code</a>
+                <span class="mx-2 text-muted">|</span>
+                <a href="{{ url_for('index') }}" class="text-muted text-decoration-none">Home</a>
+            </div>
+            <p class="text-center text-muted small mt-3 mb-0">
+                A verification code will be sent to your email address after you create an account.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

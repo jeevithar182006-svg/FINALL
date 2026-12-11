@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — StudyAI Analytics{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="saas-card p-4 mb-4 hero-gradient border-0">
+    <div class="row align-items-center">
+        <div class="col-md-8">
+            <h2 class="h4 fw-bold mb-1">Welcome back, {{ current_user.name }}!</h2>
+            <p class="mb-0 opacity-75">
+                {{ current_user.academic_info or "Track your subjects, monitor weak topics, and follow your smart study plan." }}
+            </p>
+        </div>
+        <div class="col-md-4 d-flex flex-wrap justify-content-md-end gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('assessments_add') }}" class="btn btn-light text-primary fw-semibold">
+                <i class="bi bi-plus-circle me-1"></i>Add Assessment
+            </a>
+            <a href="{{ url_for('analysis_weakness_report') }}" class="btn btn-outline-light">
+                Weakness Report
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <div class="small text-muted fw-semibold">Academic Profile</div>
+        {% if enrollment %}
+            <div class="fw-semibold">
+                {{ enrollment.course.course_name }} · {{ enrollment.branch.branch_name }}
+            </div>
+            <div class="small text-muted">
+                {{ enrollment.university.university_name if enrollment.university else "University not selected" }}
+                · {{ enrollment.scheme.scheme_name }}
+                · Semester {{ enrollment.semester.semester_number }}
+            </div>
+        {% else %}
+            <div class="text-muted">Select your course, branch, university, scheme, and semester to browse the curriculum.</div>
+        {% endif %}
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('curriculum.academic_profile') }}" class="btn btn-sm btn-outline-primary">Update Profile</a>
+        <a href="{{ url_for('curriculum.curriculum_catalog') }}" class="btn btn-sm btn-primary">Browse Curriculum</a>
+    </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="saas-card kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Overall Average</span>
+                <span class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-award"></i></span>
+            </div>
+            <div class="h3 fw-bold mb-0">{{ summary.overall_average }}%</div>
+            <div class="small text-muted mt-1">Status: {{ summary.overall_status }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="saas-card kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Academics</span>
+                <span class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-book"></i></span>
+            </div>
+            <div class="h3 fw-bold mb-0">{{ summary.total_subjects }} <span class="fs-6 fw-normal text-muted">Subjects</span></div>
+            <div class="small text-muted mt-1">{{ summary.total_topics }} Topics &bull; {{ summary.total_assessments }} Assessments</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="saas-card kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Strong / Average</span>
+                <span class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check2-circle"></i></span>
+            </div>
+            <div class="h3 fw-bold mb-0 text-success">{{ summary.strong_count }} <span class="fs-6 fw-normal text-muted">/ {{ summary.average_count }} Avg</span></div>
+            <div class="small text-muted mt-1">80%+ Strong, 60–79% Average</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="saas-card kpi-card p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="text-muted small fw-semibold">Weak Topics</span>
+                <span class="kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+            <div class="h3 fw-bold mb-0 text-danger">{{ summary.weak_count }}</div>
+            <div class="small text-muted mt-1">Below 60% — Needs Focus</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    {% for status, label, badge_class in [('Strong', 'Strong Topics', 'success'), ('Average', 'Average Topics', 'warning'), ('Weak', 'Topics to Improve', 'danger')] %}
+    <div class="col-lg-4">
+        <div class="saas-card p-3 h-100">
+            <h3 class="h6 fw-bold">{{ label }} <span class="badge bg-{{ badge_class }} ms-1">{{ summary.topic_insights|selectattr('performance_status', 'equalto', status)|list|length }}</span></h3>
+            {% set matching_topics = summary.topic_insights|selectattr('performance_status', 'equalto', status)|list %}
+            {% if matching_topics %}
+                {% for item in matching_topics[:4] %}
+                <div class="d-flex justify-content-between small border-top py-2 gap-2">
+                    <span>{{ item.topic.topic_name }} <span class="text-muted">· {{ item.subject.subject_code }}</span></span>
+                    <strong>{{ item.average_percentage }}%</strong>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="small text-muted mb-0">No topics in this category yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Topic Performance Distribution</h5>
+                <a href="{{ url_for('analysis_topics') }}" class="small text-decoration-none">Details</a>
+            </div>
+            {% if summary.strong_count + summary.average_count + summary.weak_count > 0 %}
+                <div class="chart-container">
+                    <canvas id="dashboardDistributionChart"></canvas>
+                </div>
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-pie-chart fs-1 d-block mb-2"></i>
+                    Record assessments to visualize topic classification.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Subject-Wise Average (%)</h5>
+                <a href="{{ url_for('analysis_subjects') }}" class="small text-decoration-none">Compare All</a>
+            </div>
+            {% if summary.subject_insights and summary.total_assessments > 0 %}
+                <div class="chart-container">
+                    <canvas id="dashboardSubjectChart"></canvas>
+                </div>
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-bar-chart fs-1 d-block mb-2"></i>
+                    No subject assessment data available yet.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Priority Weaknesses, Recommendations & Recent Assessments -->
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Assessments</h5>
+                <a href="{{ url_for('assessments_list') }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            {% if recent_assessments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Assessment</th>
+                            <th>Subject / Topic</th>
+                            <th>Score</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_assessments %}
+                        <tr>
+                            <td class="fw-semibold">{{ item.assessment_name }}</td>
+                            <td class="small">
+                                <span class="text-muted">{{ item.subject.subject_code }}</span> &bull; {{ item.topic.topic_name }}
+                            </td>
+                            <td>
+                                <span class="badge {% if item.percentage >= 80 %}badge-strong{% elif item.percentage >= 60 %}badge-average{% else %}badge-weak{% endif %}">
+                                    {{ item.percentage }}%
+                                </span>
+                            </td>
+                            <td class="small text-muted">{{ item.assessment_date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="text-muted mb-0">No assessments logged yet. <a href="{{ url_for('assessments_add') }}">Add your first assessment</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="saas-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Top Recommendations</h5>
+                <a href="{{ url_for('recommendations_list') }}" class="small text-decoration-none">All Tips</a>
+            </div>
+            {% if recommendations %}
+                {% for rec in recommendations %}
+                <div class="p-3 rounded-3 bg-light mb-2 border-start border-4 {% if rec.priority == 'High' %}border-danger{% elif rec.priority == 'Medium' %}border-warning{% else %}border-success{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="small">{{ rec.topic.topic_name }}</strong>
+                        <span class="badge {% if rec.priority == 'High' %}bg-danger{% elif rec.priority == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ rec.priority }}</span>
+                    </div>
+                    <p class="small text-muted mb-1">{{ rec.recommendation_text[:110] }}{% if rec.recommendation_text|length > 110 %}...{% endif %}</p>
+                    <a href="{{ url_for('recommendations_view', rec_id=rec.id) }}" class="small fw-semibold text-decoration-none">Open Study Guide &rarr;</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small mb-0">Recommendations appear automatically once assessments are analysed.</p>
+            {% endif %}
+        </div>
+
+        <div class="saas-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="fw-bold mb-0">Quick Actions</h6>
+            </div>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('study_planner') }}" class="btn btn-outline-primary btn-sm text-start"><i class="bi bi-calendar2-week me-2"></i>Open Smart Study Planner ({{ pending_tasks|length }} pending)</a>
+                <a href="{{ url_for('ai_assistant') }}" class="btn btn-outline-dark btn-sm text-start"><i class="bi bi-robot me-2"></i>Ask AI Study Assistant</a>
+                <a href="{{ url_for('reports_export_pdf') }}" class="btn btn-outline-success btn-sm text-start"><i class="bi bi-file-earmark-pdf me-2"></i>Download Performance PDF Report</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    StudyCharts.renderDistributionChart(
+        "dashboardDistributionChart",
+        {{ summary.strong_count }},
+        {{ summary.average_count }},
+        {{ summary.weak_count }}
+    );
+
+    const subjLabels = [{% for s in summary.subject_insights if s.average_percentage is not none %}"{{ s.subject.subject_code }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+    const subjValues = [{% for s in summary.subject_insights if s.average_percentage is not none %}{{ s.average_percentage }}{% if not loop.last %}, {% endif %}{% endfor %}];
+    if (subjLabels.length > 0) {
+        StudyCharts.renderSubjectComparisonChart("dashboardSubjectChart", subjLabels, subjValues);
+    }
+});
+</script>
+{% endblock %}

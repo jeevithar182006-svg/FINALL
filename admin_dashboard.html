@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — StudyAI Analytics{% endblock %}
+{% block page_title %}Admin Management Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Students</div>
+            <div class="h3 fw-bold mb-0 text-primary">{{ stats.total_students }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Active</div>
+            <div class="h3 fw-bold mb-0 text-success">{{ stats.active_students }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Subjects</div>
+            <div class="h3 fw-bold mb-0">{{ stats.total_subjects }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Topics</div>
+            <div class="h3 fw-bold mb-0">{{ stats.total_topics }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Assessments</div>
+            <div class="h3 fw-bold mb-0">{{ stats.total_assessments }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="saas-card p-3 text-center">
+            <div class="text-muted small">Weak Alerts</div>
+            <div class="h3 fw-bold mb-0 text-danger">{{ stats.weak_topics_system }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card p-3 mb-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+    <div>
+        <div class="fw-semibold">Academic Curriculum &amp; Assessments</div>
+        <div class="small text-muted">Manage verified catalog data and the topic-wise question bank.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('curriculum.admin_curriculum') }}">Manage Curriculum / Import CSV</a>
+        <a class="btn btn-primary" href="{{ url_for('curriculum.admin_questions') }}">Manage Question Bank</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="saas-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="fw-bold mb-0">Registered Students</h5>
+                <form method="GET" class="d-flex gap-2">
+                    <input type="text" name="search" class="form-control form-control-sm" placeholder="Search name or email..." value="{{ search }}">
+                    <select name="status" class="form-select form-select-sm" style="width: auto;">
+                        <option value="">All Status</option>
+                        <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                        <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Student</th>
+                            <th>Subjects</th>
+                            <th>Assessments</th>
+                            <th>Avg %</th>
+                            <th>Weak Topics</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in student_summaries %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ row.user.name }}</div>
+                                <div class="small text-muted">{{ row.user.email }}</div>
+                            </td>
+                            <td>{{ row.subject_count }}</td>
+                            <td>{{ row.assessment_count }}</td>
+                            <td>
+                                {% if row.average_percentage is not none %}
+                                    <span class="badge {% if row.average_percentage >= 80 %}badge-strong{% elif row.average_percentage >= 60 %}badge-average{% else %}badge-weak{% endif %}">
+                                        {{ row.average_percentage }}%
+                                    </span>
+                                {% else %}
+                                    <span class="text-muted small">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-danger-subtle text-danger">{{ row.weak_count }}</span></td>
+                            <td>
+                                <span class="badge {% if row.user.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ row.user.status|title }}
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="{{ url_for('admin_student_summary', user_id=row.user.id) }}" class="btn btn-sm btn-outline-primary">Report</a>
+                                <form method="POST" action="{{ url_for('admin_toggle_student_status', user_id=row.user.id) }}" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                        {% if row.user.status == 'active' %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted py-4">No students match the filter.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="saas-card p-4">
+            <h5 class="fw-bold mb-3">Recent System Activity</h5>
+            <ul class="list-group list-group-flush">
+                {% for log in recent_logs %}
+                <li class="list-group-item px-0">
+                    <div class="small fw-semibold">{{ log.user.name }} <span class="text-muted fw-normal">({{ log.user.role }})</span></div>
+                    <div class="small text-muted">{{ log.activity }}</div>
+                    <div class="text-secondary" style="font-size: 0.72rem;">{{ log.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                </li>
+                {% else %}
+                <li class="list-group-item px-0 text-muted small">No activity recorded yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
